@@ -178,10 +178,16 @@ function renderSetup(msg){ const ta=h("textarea",{placeholder:"Colle ici ton cod
       h("button",{class:"primary",text:"Activer",onclick:async()=>{ try{ await activate(ta.value); toast("Carnet activé."); render(); }catch(e){ toast("Code non reconnu. Vérifie qu'il est complet."); } }})))); }
 
 /* lecteur */
-function player(key){ const v=DATA.V[key]; const box=h("div");
+let ytApi=null;
+function loadYT(){ if(!ytApi) ytApi=new Promise(res=>{ if(window.YT&&window.YT.Player) return res(true); const prev=window.onYouTubeIframeAPIReady; window.onYouTubeIframeAPIReady=()=>{ if(prev) try{prev();}catch(e){} res(true); }; const sc=document.createElement("script"); sc.src="https://www.youtube.com/iframe_api"; sc.onerror=()=>res(false); document.head.append(sc); setTimeout(()=>res(!!(window.YT&&window.YT.Player)),8000); }); return ytApi; }
+function fmtT(t){ t=Math.max(0,Math.floor(t||0)); return Math.floor(t/60)+":"+String(t%60).padStart(2,"0"); }
+function player(key,opt){ const v=DATA.V[key]; const box=h("div"); opt=opt||{};
   if(!v){ return box; }
   if(v.y){ if(navigator.onLine===false) box.append(h("div",{class:"card",text:"Pas de réseau : la vidéo n'est pas disponible hors ligne."}));
-    else box.append(h("div",{class:"player"},h("iframe",{src:"https://www.youtube-nocookie.com/embed/"+v.y+"?rel=0&playsinline=1",allow:"fullscreen; picture-in-picture; encrypted-media",allowfullscreen:true,title:v.t,loading:"lazy"})),h("p",{class:"small muted",style:"margin-top:6px"},"La vidéo ne se lance pas ? ",h("a",{href:"https://youtu.be/"+v.y,target:"_blank",rel:"noopener",style:"color:var(--accent)",text:"Ouvrir dans YouTube"}))); }
+    else { const at=opt.start>5&&(!v.d||opt.start<v.d-10)?Math.floor(opt.start):0;
+      const f=h("iframe",{src:"https://www.youtube-nocookie.com/embed/"+v.y+"?rel=0&playsinline=1"+(opt.api?"&enablejsapi=1&origin="+encodeURIComponent(location.origin):"")+(at?"&start="+at:""),allow:"autoplay; fullscreen; picture-in-picture; encrypted-media",allowfullscreen:true,title:v.t});
+      box.append(h("div",{class:"player"},f),h("p",{class:"small muted",style:"margin-top:6px"},at?"Reprise à "+fmtT(at)+". ":"","La vidéo ne se lance pas ? ",h("a",{href:"https://youtu.be/"+v.y,target:"_blank",rel:"noopener",style:"color:var(--accent)",text:"Ouvrir dans YouTube"})));
+      if(opt.api) loadYT().then(ok=>{ if(!ok||!f.isConnected) return; try{ const pl=new YT.Player(f,{events:{onReady:()=>{ if(opt.onReady) opt.onReady({time:()=>{ try{ return pl.getCurrentTime()||0; }catch(e){ return 0; } },seek:t=>{ try{ pl.seekTo(t,true); pl.playVideo(); }catch(e){} }}); }}}); }catch(e){} }); } }
   else box.append(h("div",{class:"card"},h("p",{text:"Cette vidéo se lit seulement sur le site du cours, une fois connectée."}),h("a",{class:"btn primary",href:DATA.site+v.p,target:"_blank",rel:"noopener",text:"Ouvrir sur le site du cours"})));
   return box; }
 const vLabel=key=>{ const v=DATA.V[key]; return v?v.t+(v.d?" · "+fmtD(v.d):""):""; };
@@ -200,6 +206,7 @@ function renderHome(){ const all=Object.values(SES), done=all.filter(x=>st("s:"+
     h("div",{class:"rowflex",style:"justify-content:space-between;align-items:flex-start;flex-wrap:nowrap"},h("h1",{text:DATA.title}),h("button",{text:"Réglages",onclick:()=>go({view:"settings"})})),
     h("div",{class:"prog"},h("div",{class:"lbl"},h("b",{text:pct+" %"}),h("span",{class:"muted small",text:done+" séances faites sur "+all.length})),
       h("div",{class:"track",role:"progressbar","aria-valuemin":"0","aria-valuemax":"100","aria-valuenow":String(pct),"aria-label":"Progression"},h("i",{style:"width:"+pct+"%"}))),
+    (()=>{ const nx=w.s.find(x=>!st("s:"+x.id).d); return nx?h("div",{class:"card accent rowflex"},h("div",{style:"flex:1 1 220px;min-width:0"},h("span",{class:"eyebrow",text:"Reprendre ici"}),h("b",{text:nx.t}),h("span",{class:"muted small",style:"display:block",text:"Semaine "+n+" · environ "+nx.min+" min"})),h("button",{class:"primary",text:"Ouvrir",onclick:()=>go({view:"session",id:nx.id})})):h("div",{class:"card accent"},h("span",{class:"eyebrow",text:"Semaine "+n+" terminée"}),h("b",{text:"Toutes les séances de cette semaine sont faites."})); })(),
     warn.map(t=>h("div",{class:"card warn"},h("span",{class:"eyebrow",style:"color:var(--flag-ink)",text:"Tes tendons d'abord"}),h("p",{text:t}))),
     h("div",{class:"card accent"},
       h("span",{class:"eyebrow",text:"Semaine "+n+" sur "+DATA.weeks.length+" · "+weekDates(n)+(PREFS.week?" · choisie à la main":"")}),
@@ -220,14 +227,14 @@ function renderHome(){ const all=Object.values(SES), done=all.filter(x=>st("s:"+
         h("span",{class:"num",text:"S"+x.n}),h("div",{class:"mid"},h("span",{class:"t",text:x.f}),h("div",{class:"chips"},h("span",{text:weekDates(x.n)}),h("span",{text:d+" / "+x.s.length+" séances"}),x.l?h("span",{text:"légère"}):null))); })))
   );
   requestAnimationFrame(()=>window.scrollTo(0,homeScroll)); }
-function vidRow(k){ const v=DATA.V[k], x=st("v:"+k); return h("li",{class:"les-row"+(x.v?" seen":""),onclick:()=>go({view:"video",key:k})},
-  h("div",{class:"mid"},h("span",{class:"t",text:v.t}),h("div",{class:"chips"},h("span",{text:(v.y?"Vidéo":"Sur le site")+(v.d?" · "+fmtD(v.d):"")}),x.n&&x.n.trim()?h("span",{text:"Note"}):null)),
+function vidRow(k){ const v=DATA.V[k], x=st("v:"+k); return h("li",{class:"les-row"+(x.r?" flagged":"")+(x.v?" seen":""),onclick:()=>go({view:"video",key:k})},
+  h("div",{class:"mid"},h("span",{class:"t",text:v.t}),h("div",{class:"chips"},h("span",{text:(v.y?"Vidéo":"Sur le site")+(v.d?" · "+fmtD(v.d):"")}),x.b&&x.b.length?h("span",{text:x.b.length+" signet"+(x.b.length>1?"s":"")}):null,x.n&&x.n.trim()?h("span",{text:"Note"}):null,x.r?h("span",{text:"★ À revoir"}):null)),
   h("button",{class:x.v?"on":"","aria-pressed":String(!!x.v),text:x.v?"✓ Vue":"Vue",onclick:e=>{e.stopPropagation(); patch("v:"+k,{v:!x.v}); const y=window.scrollY; render(); window.scrollTo(0,y);}})); }
 
 /* séance */
 function renderSession({s,w}){ app.className="wrap wide"; window.scrollTo(0,0); const K="s:"+s.id;
   let cur=s.v; const pbox=h("div"), plabel=h("p",{class:"small muted"});
-  function show(key,scroll){ cur=key; pbox.textContent=""; pbox.append(player(key)); const v=DATA.V[key]; plabel.textContent=""; plabel.append(h("b",{text:v.t}),v.d?" · "+fmtD(v.d):"",v.c?" · "+v.c:""); if(v.x) plabel.append(h("span",{style:"display:block;margin-top:4px",text:v.x})); if(scroll) window.scrollTo({top:0,behavior:"smooth"}); }
+  function show(key,scroll){ cur=key; pbox.textContent=""; pbox.append(player(key)); const v=DATA.V[key]; plabel.textContent=""; plabel.append(h("b",{text:v.t}),v.d?" · "+fmtD(v.d):"",v.c?" · "+v.c:""); if(v.x) plabel.append(h("span",{style:"display:block;margin-top:4px",text:v.x})); plabel.append(h("div",{style:"margin-top:8px"},h("button",{text:"Signets et note de cette vidéo",onclick:()=>go({view:"video",key})}))); if(scroll) window.scrollTo({top:0,behavior:"smooth"}); }
   const items=h("div");
   function drawItems(){ items.textContent=""; const it=st(K).it||{};
     s.it.forEach(i=>{ const val=it[i.i]; const ok=val!=null&&val!==""&&val!==false;
@@ -261,16 +268,38 @@ function renderSession({s,w}){ app.className="wrap wide"; window.scrollTo(0,0); 
   cleanup=()=>saveState(true); }
 
 /* vidéos */
-function renderVideo(key){ app.className="wrap wide"; window.scrollTo(0,0); const v=DATA.V[key], K="v:"+key;
+function renderVideo(key){ app.className="wrap wide"; window.scrollTo(0,0); const v=DATA.V[key], K="v:"+key; let ctl=null, dead=false, iv=null;
   const note=h("textarea",{placeholder:"Ce que je veux retenir…","aria-label":"Note",value:st(K).n||""}); note.addEventListener("input",()=>patch(K,{n:note.value}));
-  const seen=h("button",{onclick:()=>{ patch(K,{v:!st(K).v}); paint(); }}); const paint=()=>{ const x=st(K).v; seen.textContent=x?"✓ Vue":"Marquer comme vue"; seen.className=x?"on":""; };
+  const seen=h("button",{onclick:()=>{ patch(K,{v:!st(K).v}); paint(); }}); const flag=h("button",{class:"flag",onclick:()=>{ patch(K,{r:!st(K).r}); paint(); }});
+  const paint=()=>{ const x=st(K); seen.textContent=x.v?"✓ Vue":"Marquer comme vue"; seen.className=x.v?"on":""; flag.textContent=x.r?"★ À revoir":"À revoir"; flag.className="flag"+(x.r?" on":""); };
+  const bmBtn=h("button",{class:"primary",text:"＋ Signet à cet instant",disabled:true,onclick:()=>{ if(!ctl) return; const t=Math.floor(ctl.time()); const b=(st(K).b||[]).concat([{t,l:""}]).sort((a,c)=>a.t-c.t); patch(K,{b}); drawBm(t); }});
+  const bmBox=h("div");
+  function drawBm(focusT){ bmBox.textContent=""; const b=st(K).b||[];
+    if(!b.length){ bmBox.append(h("p",{class:"muted small",text:v.y?"Aucun signet. Pendant la lecture, touche « Signet » pour retenir un moment précis et y revenir d'un geste.":"Les signets ne sont pas disponibles pour les vidéos lues sur le site du cours."})); return; }
+    b.forEach((x,i)=>{ const inp=h("input",{type:"text",value:x.l||"",placeholder:"Pourquoi ce moment ?","aria-label":"Libellé du signet à "+fmtT(x.t)});
+      inp.addEventListener("input",()=>{ const bb=(st(K).b||[]).slice(); if(bb[i]){ bb[i]=Object.assign({},bb[i],{l:inp.value}); patch(K,{b:bb}); } });
+      bmBox.append(h("div",{class:"bm"},h("button",{class:"time",text:"▶ "+fmtT(x.t),"aria-label":"Aller à "+fmtT(x.t),onclick:()=>{ if(ctl) ctl.seek(x.t); else toast("Lecteur pas encore prêt."); }}),inp,
+        h("button",{class:"del danger","aria-label":"Supprimer le signet à "+fmtT(x.t),text:"×",onclick:()=>{ const bb=(st(K).b||[]).slice(); bb.splice(i,1); patch(K,{b:bb}); drawBm(); }})));
+      if(focusT===x.t) setTimeout(()=>inp.focus(),0); }); }
+  const pl=player(key,{api:true,start:st(K).p||0,onReady:c=>{ if(dead) return; ctl=c; bmBtn.disabled=false; iv=setInterval(()=>{ const t=Math.floor(c.time()); if(t>0&&t!==st(K).p){ STATE[K]=Object.assign({},STATE[K],{p:t}); saveState(); } },5000); }});
   put(back(),h("div",{style:"margin-top:12px"},h("span",{class:"eyebrow",text:v.c||""}),h("h1",{style:"font-size:1.4rem;text-transform:none",text:v.t}),h("p",{class:"small muted",text:(v.d?fmtD(v.d):"")})),
-    h("div",{class:"lesson-grid"},h("div",null,player(key),v.x?h("p",{text:v.x}):null,h("div",{class:"rowflex",style:"margin-top:10px"},seen)),
-      h("div",null,h("div",{class:"section-t"},h("h2",{text:"Ma note"})),h("div",{style:"margin-top:8px"},note))));
-  paint(); cleanup=()=>saveState(true); }
-function renderVideos(){ window.scrollTo(0,0); const groups={}; Object.keys(DATA.V).forEach(k=>{ const c=DATA.V[k].c||"Autres"; (groups[c]=groups[c]||[]).push(k); });
-  put(back("Accueil"),h("h1",{style:"margin-top:12px",text:"Toutes les vidéos"}),h("p",{class:"muted small",text:"Les vidéos de tes cours, rangées par cours et module, avec leur durée."}),
-    Object.keys(groups).map(c=>h("section",{class:"mod"},h("header",null,h("h2",{text:c}),h("span",{class:"n",text:groups[c].length+""})),h("ul",{class:"les"},groups[c].map(vidRow))))); }
+    h("div",{class:"lesson-grid"},h("div",null,pl,v.x?h("p",{text:v.x}):null,h("div",{class:"rowflex",style:"margin-top:10px"},v.y?bmBtn:null,seen,flag)),
+      h("div",null,h("div",{class:"section-t"},h("h2",{text:"Signets"})),bmBox,h("div",{class:"section-t"},h("h2",{text:"Ma note"})),h("div",{style:"margin-top:8px"},note))));
+  paint(); drawBm(); cleanup=()=>{ dead=true; if(iv) clearInterval(iv); saveState(true); }; }
+let vFilter="all", vQuery="";
+function renderVideos(){ window.scrollTo(0,0); const body=h("div");
+  const q=h("input",{type:"search",placeholder:"Chercher une vidéo ou un mot de mes notes","aria-label":"Chercher",value:vQuery}); q.addEventListener("input",()=>{ vQuery=q.value; draw(); });
+  const pills=h("div",{class:"pills"}); const drawPills=()=>{ pills.textContent=""; [["all","Tout"],["flag","À revoir"],["note","Annotées"],["todo","Pas encore vues"]].forEach(([k,l])=>pills.append(h("button",{class:vFilter===k?"on":"","aria-pressed":String(vFilter===k),text:l,onclick:()=>{ vFilter=k; drawPills(); draw(); }}))); };
+  function draw(){ body.textContent=""; const qq=vQuery.trim().toLowerCase(); const groups={}; let n=0;
+    Object.keys(DATA.V).forEach(k=>{ const v=DATA.V[k], x=st("v:"+k);
+      if(vFilter==="flag"&&!x.r) return; if(vFilter==="note"&&!((x.n&&x.n.trim())||(x.b&&x.b.length))) return; if(vFilter==="todo"&&x.v) return;
+      if(qq&&!((v.t+" "+(v.c||"")+" "+(v.x||"")+" "+(x.n||"")+" "+(x.b||[]).map(b=>b.l||"").join(" ")).toLowerCase().includes(qq))) return;
+      const c=v.c||"Autres"; (groups[c]=groups[c]||[]).push(k); n++; });
+    if(!n) body.append(h("p",{class:"muted",style:"text-align:center;padding:24px 0",text:"Aucune vidéo ne correspond."}));
+    Object.keys(groups).forEach(c=>body.append(h("section",{class:"mod"},h("header",null,h("h2",{text:c}),h("span",{class:"n",text:groups[c].length+""})),h("ul",{class:"les"},groups[c].map(vidRow))))); }
+  const seenN=Object.keys(DATA.V).filter(k=>st("v:"+k).v).length;
+  put(back("Accueil"),h("h1",{style:"margin-top:12px",text:"Toutes les vidéos"}),h("p",{class:"muted small",text:seenN+" vues sur "+Object.keys(DATA.V).length+". Rangées par cours et module, avec leur durée."}),h("div",{class:"bar"},q,pills),body);
+  drawPills(); draw(); }
 function renderRules(){ window.scrollTo(0,0); const li=t=>h("li",{text:t});
   put(back("Accueil"),h("h1",{style:"margin-top:12px",text:"Règles anti-tendinite"}),
     h("div",{class:"card"},h("ul",{class:"plain"},

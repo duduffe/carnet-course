@@ -152,9 +152,9 @@ async function activate(code){ const p=await inflate(code); if(!p||p.kind!=="nat
 function load(w,planned){ let reps=0,zen=0,hold=0; w.s.filter(s=>s.k==="d").forEach(s=>{ const it=st("s:"+s.id).it||{}; s.it.forEach(i=>{ if(!i.n) return; const v=planned?i.n:(+it[i.i]||0); if(i.u==="reps") reps+=v; else if(i.u==="min") zen+=v; else hold+=v; }); }); return {reps,zen,hold}; }
 function warnings(n){ const out=[]; const w=DATA.weeks[n-1], prev=DATA.weeks[n-2];
   const pains=w.s.concat(prev?prev.s:[]).map(s=>({s,p:st("s:"+s.id).p})).filter(x=>x.p>=3);
-  if(pains.some(x=>x.p>=5)) out.push("Tu as noté une douleur à 5 ou plus. Arrête les élastiques et le Zen8 pendant 3 à 5 jours, nage en souple, et reprends au niveau de la semaine légère. Si la douleur dure plus d'une semaine ou te réveille la nuit, consulte un kiné ou un médecin du sport.");
-  else if(pains.length) out.push("Tu as noté une douleur à 3 ou 4. Garde les séances mais retire un tiers des répétitions et des minutes de Zen8 jusqu'à revenir à 2 ou moins.");
-  if(prev){ const a=load(w), b=load(prev); if(b.reps>0&&a.reps>b.reps*1.3) out.push("Tu as fait "+num(a.reps)+" répétitions par bras cette semaine contre "+num(b.reps)+" la semaine dernière. Au-delà de 30 % de plus d'une semaine à l'autre, les tendons suivent mal : reste sur le prévu."); if(b.zen>0&&a.zen>b.zen*1.3) out.push("Zen8 : "+num(a.zen)+" min cette semaine contre "+num(b.zen)+" la semaine dernière. Reste sous 30 % de plus."); }
+  if(pains.some(x=>x.p>=5)) out.push("Tu as noté une douleur à 5 ou plus. Arrête les élastiques pendant 3 à 5 jours, nage en souple, et reprends au niveau de la semaine légère. Si la douleur dure plus d'une semaine ou te réveille la nuit, consulte un kiné ou un médecin du sport.");
+  else if(pains.length) out.push("Tu as noté une douleur à 3 ou 4. Garde les séances mais retire un tiers des répétitions et des minutes sur le coussin jusqu'à revenir à 2 ou moins.");
+  if(prev){ const a=load(w), b=load(prev); if(b.reps>0&&a.reps>b.reps*1.3) out.push("Tu as fait "+num(a.reps)+" répétitions par bras cette semaine contre "+num(b.reps)+" la semaine dernière. Au-delà de 30 % de plus d'une semaine à l'autre, les tendons suivent mal : reste sur le prévu."); if(b.zen>0&&a.zen>b.zen*1.3) out.push("Sur le coussin : "+num(a.zen)+" min cette semaine contre "+num(b.zen)+" la semaine dernière. Reste sous 30 % de plus."); }
   return out; }
 
 let route={view:"home"}, homeScroll=0, cleanup=null;
@@ -212,7 +212,7 @@ function renderHome(){ const all=Object.values(SES), done=all.filter(x=>st("s:"+
       h("span",{class:"eyebrow",text:"Semaine "+n+" sur "+DATA.weeks.length+" · "+weekDates(n)+(PREFS.week?" · choisie à la main":"")}),
       h("h2",{style:"text-transform:none;margin-top:2px",text:w.f}),
       h("p",{class:"small muted",text:"Bloc "+(w.b+1)+" : "+b.t+". "+b.g}),
-      h("p",{class:"small",text:"Temps prévu : environ "+(tot>=60?Math.floor(tot/60)+" h "+String(tot%60).padStart(2,"0"):tot+" min")+" · à sec : "+num(dn.reps)+" / "+num(pl.reps)+" répétitions par bras · Zen8 : "+num(dn.zen)+" / "+num(pl.zen)+" min"}),
+      h("p",{class:"small",text:"Temps prévu : environ "+(tot>=60?Math.floor(tot/60)+" h "+String(tot%60).padStart(2,"0"):tot+" min")+" · à sec : "+num(dn.reps)+" / "+num(pl.reps)+" répétitions par bras · sur le coussin : "+num(dn.zen)+" / "+num(pl.zen)+" min"}),
       w.s.map(sesRow),
       h("div",{class:"rowflex",style:"margin-top:10px"},
         h("button",{text:"‹ Semaine",disabled:n<=1,onclick:()=>{PREFS.week=n-1; ls.set("nat-prefs",PREFS); render();}}),
@@ -248,7 +248,7 @@ function renderSession({s,w}){ app.className="wrap wide"; window.scrollTo(0,0); 
       items.append(row); }); }
   const painBox=h("div",{class:"pain"}), painMsg=h("p",{class:"small"});
   function drawPain(){ painBox.textContent=""; const p=st(K).p; for(let k=0;k<=10;k++) painBox.append(h("button",{class:(p===k?"on":"")+(k>=5?" bad":k>=3?" warn":""),"aria-pressed":String(p===k),text:String(k),onclick:()=>{ patch(K,{p:p===k?null:k}); drawPain(); }}));
-    painMsg.textContent=p==null?"0 : rien. 10 : insupportable. Note la gêne la plus forte à l'épaule, au coude ou au poignet, pendant la séance ou le lendemain matin.":p<=2?"Feu vert : continue comme prévu.":p<=4?"Orange : la prochaine fois, retire un tiers des répétitions et des minutes de Zen8.":"Rouge : arrête élastiques et Zen8 pendant 3 à 5 jours. Si ça dure plus d'une semaine, consulte."; }
+    painMsg.textContent=p==null?"0 : rien. 10 : insupportable. Note la gêne la plus forte à l'épaule, au coude ou au poignet, pendant la séance ou le lendemain matin.":p<=2?"Feu vert : continue comme prévu.":p<=4?"Orange : la prochaine fois, retire un tiers des répétitions et des minutes sur le coussin.":"Rouge : arrête les élastiques pendant 3 à 5 jours. Si ça dure plus d'une semaine, consulte."; }
   const note=h("textarea",{placeholder:s.k==="p"?"Chrono, nombre de mouvements par longueur, sensations…":"Sensations, ce qui a été facile ou difficile…","aria-label":"Note",value:st(K).n||""}); note.addEventListener("input",()=>patch(K,{n:note.value}));
   const doneBtn=h("button",{class:"primary",onclick:()=>{ patch(K,{d:st(K).d?null:today()}); paintDone(); }});
   function paintDone(){ const d=st(K).d; doneBtn.textContent=d?"✓ Séance faite":"Marquer la séance comme faite"; doneBtn.className=d?"on":"primary"; }
@@ -305,7 +305,7 @@ function renderRules(){ window.scrollTo(0,0); const li=t=>h("li",{text:t});
     h("div",{class:"card"},h("ul",{class:"plain"},
       li("Deux séances à sec de 10 minutes par semaine, jamais deux jours de suite : les tendons ont besoin de 48 h."),
       li("Une seule chose augmente à la fois : les répétitions, la durée des maintiens ou la tension de l'élastique. Jamais plus de 30 % d'une semaine à l'autre."),
-      li("Élastique léger et cordes Zen8 les plus souples pendant tout le plan. L'effort reste à 5 ou 6 sur 10 : tu t'arrêtes avec 2 répétitions en réserve."),
+      li("Élastiques les plus souples pendant tout le plan, debout comme sur le coussin. L'effort reste à 5 ou 6 sur 10 : tu t'arrêtes avec 2 répétitions en réserve."),
       li("Toutes les 4 semaines, une semaine légère : c'est là que les tissus se renforcent."),
       li("Pas d'exercices explosifs (stato-dynamique, plyo, rythme rapide) pendant ces 12 semaines."),
       li("Fais la séance à sec avant ton renfo ou ton HIIT, en échauffement, jamais après : le geste et les tendons travaillent mieux quand tu es fraîche."),

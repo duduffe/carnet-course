@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="HIIT">
+<meta name="theme-color" content="#b4380f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Carnet HIIT</title>
+<style>
+:root{
+  --bg:#f5f1ee; --surface:#ffffff; --ink:#2a1c15; --muted:#75635a; --line:#e0d7d1;
+  --accent:#b4380f; --on-accent:#ffffff; --flag:#f2b705; --flag-ink:#3a2c00; --flag-soft:#fdf3cf; --danger:#b3261e;
+  --display:"Avenir Next Condensed","Arial Narrow","Helvetica Neue",Arial,sans-serif;
+  --body:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root{--bg:#17120f; --surface:#241c18; --ink:#e6eeec; --muted:#b5a49a; --line:#43352d;
+    --accent:#ff9d6b; --on-accent:#2b0d00; --flag:#f2b705; --flag-ink:#2a2000; --flag-soft:#3a3110; --danger:#ff8a80; color-scheme:dark}
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.45;-webkit-text-size-adjust:100%}
+.wrap{max-width:820px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(72px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left))}
+h1{font-family:var(--display);font-weight:700;font-size:1.7rem;line-height:1.08;margin:0;text-transform:uppercase;letter-spacing:.01em;text-wrap:balance}
+h2{font-family:var(--display);font-weight:600;font-size:1.2rem;margin:0;text-transform:uppercase;letter-spacing:.02em;text-wrap:balance}
+p{margin:6px 0}
+.muted{color:var(--muted)} .small{font-size:.87rem}
+button,.btn{font:inherit;font-size:.92rem;font-weight:600;padding:9px 13px;border-radius:9px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+button.primary,.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+button.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+button.flag.on{background:var(--flag);border-color:var(--flag);color:var(--flag-ink)}
+button.ghost{background:transparent;border-style:dashed}
+button.danger{color:var(--danger)}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+input[type=search],input[type=text],textarea{font:inherit;width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--ink)}
+textarea{min-height:120px;resize:vertical;display:block}
+.rowflex{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:13px 14px;margin-top:14px}
+.card.accent{border-color:var(--accent)}
+.eyebrow{display:block;font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--accent)}
+.prog{margin-top:12px}
+.prog .lbl{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-variant-numeric:tabular-nums}
+.prog .lbl b{font-family:var(--display);font-size:1.7rem}
+.track{height:10px;border-radius:999px;background:var(--line);overflow:hidden;margin-top:4px}
+.track i{display:block;height:100%;background:var(--accent);border-radius:999px}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0;margin-top:12px;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px}
+.bar input{flex:1 1 180px;min-width:0}
+.pills{display:flex;gap:6px;flex-wrap:wrap}
+.pills button{border-radius:999px;font-weight:500;padding:8px 12px}
+.pills button.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.mod{margin-top:18px}
+.mod>header{display:flex;align-items:baseline;gap:10px;padding:6px 0;border-bottom:2px solid var(--ink)}
+.mod>header h2{flex:1}
+.mod.done>header h2{color:var(--muted)}
+.mod .n{color:var(--muted);font-size:.85rem;font-variant-numeric:tabular-nums;white-space:nowrap}
+ul.les{list-style:none;margin:0;padding:0}
+li.les-row{display:flex;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding:10px 6px 10px 8px;border-left:4px solid transparent;cursor:pointer}
+li.les-row.flagged{border-left-color:var(--flag);background:var(--flag-soft)}
+li.les-row.seen .t{color:var(--muted)}
+.num{flex:none;font-family:var(--display);font-weight:700;font-size:1.05rem;font-variant-numeric:tabular-nums;color:var(--accent);width:36px}
+.les-row .mid{flex:1;min-width:0;overflow-wrap:anywhere}
+.les-row .t{font-weight:500;display:block}
+.chips{display:flex;flex-wrap:wrap;gap:4px 10px;color:var(--muted);font-size:.8rem;font-variant-numeric:tabular-nums}
+.chips .dl{color:var(--accent);font-weight:600}
+.les-row button{padding:7px 10px;font-size:.85rem}
+.player{margin-top:12px;background:#000;border-radius:12px;overflow:hidden;aspect-ratio:16/9;position:relative}
+.player iframe,.player video{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}
+.noplayer{margin-top:12px}
+audio{width:100%;margin-top:12px}
+.bm{display:flex;gap:8px;align-items:center;margin-top:8px}
+.bm .time{flex:none;font-variant-numeric:tabular-nums;min-width:64px;justify-content:center}
+.bm input{flex:1;min-width:0}
+.bm .del{flex:none;padding:8px 11px}
+.section-t{margin-top:20px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom));background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:999px;font-size:.92rem;max-width:calc(100% - 32px);z-index:20;text-align:center}
+[hidden]{display:none!important}
+ol.steps{padding-left:20px;margin:8px 0}
+ul.plain{margin:8px 0;padding-left:18px}
+@media (min-width:900px) and (orientation:landscape){
+  .lesson-grid{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:20px;align-items:start}
+  .wrap.wide{max-width:1240px}
+}
+
+.ses{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:11px 12px;margin-top:8px;cursor:pointer}
+.ses.done{opacity:.7}
+.ses .ic{flex:none;width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-family:var(--display);font-weight:700;background:var(--bg);color:var(--accent)}
+.ses .mid{flex:1;min-width:0;overflow-wrap:anywhere}
+.item{border-bottom:1px solid var(--line);padding:12px 0}
+.item .t{font-weight:600}
+.item .g{color:var(--accent);font-weight:600;font-variant-numeric:tabular-nums}
+.item input[type=number]{font:inherit;width:84px;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--ink)}
+.item.ok .t{color:var(--muted)}
+.pain{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+.pain button{padding:8px 0;width:38px;justify-content:center}
+.pain button.on.warn{background:var(--flag);border-color:var(--flag);color:var(--flag-ink)}
+.pain button.on.bad{background:var(--danger);border-color:var(--danger);color:#fff}
+.card.warn{border-color:var(--flag);background:var(--flag-soft)}
+.wk>header{cursor:pointer}
+.tag{display:inline-block;font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;padding:2px 7px;border-radius:999px;background:var(--bg);color:var(--muted);margin-left:6px}
+.sticky{position:sticky;top:0;z-index:4;background:var(--bg);padding-bottom:8px}
+input[type=date]{font:inherit;padding:9px 11px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--ink)}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<div id="toast" hidden role="status"></div>
+<script>
+"use strict";
+const DATA={"S":{"a1":{"c":"n20","id":"1628239373","co":"Jamie-Ray","m":"Rythmes latins","y":2022,"e":6,"f":"4 mouvements, efforts de 20 à 50 s","x":"Jumping jacks, fentes et squats latéraux. Apple la classe parmi les séances faisables sans sauts.","u":"https://fitness.apple.com/fr/workout/fractionné-hiit-avec-jamie-ray/1628239373","d":20},"a2":{"c":"n20","id":"1654671016","co":"Kim","m":"Tubes récents","y":2022,"e":6,"f":"2 blocs de 3 mouvements, 4 passages","x":"Jumping jacks, patineurs, tirages sans charge. Faisable sans sauts.","u":"https://fitness.apple.com/fr/workout/fractionné-hiit-avec-kim/1654671016","d":21},"a3":{"c":"n20","id":"1699461602","co":"Jamie-Ray","m":"Succès rétro","y":2023,"e":7,"f":"4 tours de 5 mouvements, 30 s chacun","x":"Fentes latérales, montées de genoux, squats sautés en diagonale, quelques pas de danse.","u":"https://fitness.apple.com/fr/workout/fractionné-hiit-avec-jamie-ray/1699461602","d":21},"a4":{"c":"n20","id":"1661878082","co":"Bakari","m":"Hip-hop / R&B","y":2023,"e":7,"f":"3 tours de 6 mouvements, 30 s, puis 1 min de défi","x":"Squats avec rotation, fentes, patineurs.","u":"https://fitness.apple.com/fr/workout/fractionné-hiit-avec-bakari/1661878082","d":21},"a5":{"c":"n20","id":"1684004576","co":"Bakari","m":"Succès rétro","y":2023,"e":7,"f":"Pyramide 50-40-30-20 s puis retour, 2 fois","x":"Patineurs, fentes, squats sautés. Faisable sans sauts si tu es fatiguée.","u":"https://fitness.apple.com/fr/workout/fractionné-hiit-avec-bakari/1684004576","d":20},"a6":{"c":"n20","id":"1738488495","co":"Anja","m":"Hits entraînants","y":2024,"e":8,"f":"De 2 à 6 mouvements, puis de 6 à 2","x":"Fentes sautées, squats sautés, haies latérales. Le milieu est le passage dur.","u":"https://fitness.apple.com/fr/workout/fractionné-hiit-avec-anja/1738488495","d":21},"a7":{"c":"n20","id":"1761611320","co":"Bakari","m":"Hits entraînants","y":2024,"e":8,"f":"4 mouvements, 25 à 40 s, 1 min de défi au début et à la fin","x":"Fentes, squats sautés, sauts genoux poitrine. Pars en dessous de ton maximum sur le premier défi.","u":"https://fitness.apple.com/fr/workout/fractionné-hiit-avec-bakari/1761611320","d":21},"a8":{"c":"n20","id":"1779387434","co":"Anja","m":"Hip-hop / R&B","y":2024,"e":9,"f":"4 blocs de 2 mouvements, 20 s d'effort et 10 s de repos","x":"Fentes sautées, squats sautés, patineurs, pas chassés. La séance la plus dense du plan.","u":"https://fitness.apple.com/fr/workout/fractionné-hiit-avec-anja/1779387434","d":21},"a9":{"c":"n20","id":"1846192290","co":"Bakari","m":"Spécial Taylor Swift","y":2025,"e":8,"f":"5 mouvements, 4 passages, 20 ou 40 s","x":"Squats sautés, air jacks, fentes sautées. Cherche la vivacité, pas l'épuisement.","u":"https://fitness.apple.com/fr/workout/fractionné-hiit-avec-bakari-musique-de-taylor-swift/1846192290","d":21},"a10":{"c":"n20","id":"1895667595","co":"Anja","m":"Hits entraînants","y":2026,"e":8,"f":"4 blocs de 2 mouvements, 4 passages, 20 s","x":"Patineurs, air jacks, squats sautés. Demande très peu de place.","u":"https://fitness.apple.com/fr/workout/fractionné-hiit-avec-anja/1895667595","d":21},"b1":{"c":"n10","id":"1699274181","co":"Brian","m":"Hip-hop / R&B","y":2023,"e":6,"f":"3 mouvements, 3 passages de 30, 35 puis 40 s","x":"Patineurs, fentes en diagonale, petits pas rapides.","u":"https://fitness.apple.com/fr/workout/fractionné-hiit-avec-brian/1699274181","d":10},"b2":{"c":"n10","id":"1842420942","co":"Bakari","m":"Pure dance","y":2026,"e":5,"f":"3 mouvements, 3 passages de 30 s","x":"Squats sautés, patineurs, montées de genoux. Pensée pour une reprise : parfaite en semaine légère.","u":"https://fitness.apple.com/fr/workout/se-remettre-au-fractionné-hiit-avec-bakari/1842420942","d":11},"b3":{"c":"n10","id":"1633334600","co":"Jamie-Ray","m":"Hits entraînants","y":2022,"e":7,"f":"3 tours, 40 s d'effort et 15 s de repos","x":"Variantes de squats, de fentes et de sauts.","u":"https://fitness.apple.com/fr/workout/fractionné-hiit-avec-jamie-ray/1633334600","d":11},"b4":{"c":"n10","id":"1677602322","co":"Brian","m":"Hip-hop / R&B","y":2023,"e":5,"f":"4 mouvements, 2 passages de 45 s","x":"Squats, sauts latéraux, fentes avec montée de genou. En semaine légère, fais la version sans sauts.","u":"https://fitness.apple.com/fr/workout/fractionné-hiit-avec-brian/1677602322","d":11},"b5":{"c":"n10","id":"1771121540","co":"Brian","m":"Succès rétro","y":2024,"e":7,"f":"9 tours en pyramide, de 15 à 75 s","x":"Fentes sautées, air jacks. Garde de la marge pour l'effort de 75 s.","u":"https://fitness.apple.com/fr/workout/fractionné-hiit-avec-brian/1771121540","d":11},"b6":{"c":"n10","id":"1874456996","co":"Kim","m":"Rythmes latins","y":2026,"e":6,"f":"3 mouvements, de 40 à 20 s, défi de 50 s au début","x":"Air jacks, fentes arrière, squats. Remplace les air jacks par des pas sur le côté si tu es fatiguée.","u":"https://fitness.apple.com/fr/workout/fractionné-hiit-avec-kim/1874456996","d":11},"b7":{"c":"n10","id":"1896762479","co":"Bakari","m":"Hip-hop / R&B","y":2026,"e":8,"f":"3 mouvements, 3 passages de 30 s","x":"Squats et fentes sautés, sauts genoux poitrine. Court mais très explosif.","u":"https://fitness.apple.com/fr/workout/fractionné-hiit-avec-bakari/1896762479","d":11},"b8":{"c":"n10","id":"1662018331","co":"Jamie-Ray","m":"Tubes récents","y":2023,"e":6,"f":"Chaque effort dure 45 s, puis 35 s","x":"Pas chassés, sauts, grandes enjambées sur place.","u":"https://fitness.apple.com/fr/workout/fractionné-hiit-avec-jamie-ray/1662018331","d":11},"b9":{"c":"n10","id":"1854786122","co":"Anja","m":"Spécial Karol G","y":2026,"e":8,"f":"4 mouvements, 4 passages de 20 s","x":"Squats sautés, fentes sautées, patineurs.","u":"https://fitness.apple.com/fr/workout/fractionné-hiit-avec-anja-musique-de-karol-g/1854786122","d":11},"b10":{"c":"n10","id":"1779968517","co":"Kim","m":"Rock","y":2024,"e":6,"f":"3 mouvements, 5 passages de 20 s","x":"Fentes sautées, patineurs, squats sautés. Dernière semaine : reste vive et arrête-toi fraîche.","u":"https://fitness.apple.com/fr/workout/fractionné-hiit-avec-kim/1779968517","d":11},"c1":{"c":"h20","id":"1732127195","co":"Jamie-Ray","m":"Hip-hop / R&B","y":2024,"e":6,"h":"1 haltère léger","f":"5 mouvements, 3 passages","x":"Fentes sautées, squats avec flexion des bras. L'haltère sert sur 3 mouvements seulement.","u":"https://fitness.apple.com/fr/workout/fractionné-hiit-avec-jamie-ray/1732127195","d":21},"c2":{"c":"h20","id":"1695244428","co":"Bakari","m":"Pure dance","y":2023,"e":7,"h":"Haltères légers","f":"3 tours de 6 mouvements, 30 s, puis 1 min de réaction","x":"Squats sautés, frappés au sol, sauts genoux poitrine.","u":"https://fitness.apple.com/fr/workout/fractionné-hiit-avec-bakari/1695244428","d":21},"c3":{"c":"h20","id":"1879613710","co":"Kim","m":"Succès rétro","y":2026,"e":7,"h":"2 haltères moyens","f":"3 blocs de 2 mouvements, 20 ou 30 s, renfo entre les blocs","x":"Squats sautés, patineurs, fentes sautées.","u":"https://fitness.apple.com/fr/workout/fractionné-hiit-avec-kim/1879613710","d":21},"c4":{"c":"h20","id":"1777660689","co":"Jamie-Ray","m":"Rock","y":2024,"e":7,"h":"2 haltères moyens","f":"2 tours de 3 mouvements, défi de renfo au milieu","x":"Pas chassés, squats sautés, charnières de hanche, développés au-dessus de la tête.","u":"https://fitness.apple.com/fr/workout/fractionné-hiit-avec-jamie-ray/1777660689","d":21},"c5":{"c":"h20","id":"1678450185","co":"Anja","m":"Hits entraînants","y":2023,"e":7,"h":"2 haltères moyens","f":"De 2 à 6 mouvements, puis retour à 2","x":"Jumping jacks, patineurs, squats et fentes. Faisable sans sauts.","u":"https://fitness.apple.com/fr/workout/fractionné-hiit-avec-anja/1678450185","d":21},"c6":{"c":"h20","id":"1615518930","co":"Jamie-Ray","m":"Rythmes latins","y":2022,"e":8,"h":"2 haltères moyens","f":"8 mouvements en pyramide 20-30-40-50 s, plus du renfo","x":"La pyramide avec le plus de mouvements différents du plan.","u":"https://fitness.apple.com/fr/workout/fractionné-hiit-avec-jamie-ray/1615518930","d":21},"c7":{"c":"h20","id":"1772139647","co":"Bakari","m":"Spécial Kygo","y":2024,"e":8,"h":"2 haltères moyens","f":"3 blocs de 3 mouvements de 40 s, renfo entre les blocs","x":"Sauts latéraux, sauts genoux poitrine, flexions des bras, développés.","u":"https://fitness.apple.com/fr/workout/fractionné-hiit-avec-bakari-musique-de-kygo/1772139647","d":21},"c8":{"c":"h20","id":"1785348134","co":"Brian","m":"Succès rétro","y":2025,"e":9,"h":"2 haltères moyens","t":1,"f":"3 blocs, 45 à 50 s, défi cardio à la fin de chaque bloc","x":"Air jacks, burpees, développés, tirages. Les efforts les plus longs avec charge.","u":"https://fitness.apple.com/fr/workout/fractionné-hiit-avec-brian/1785348134","d":21},"c9":{"c":"h20","id":"1704878739","co":"Anja","m":"Tubes récents","y":2023,"e":8,"h":"2 haltères légers à moyens","f":"2 blocs de 4 mouvements combinés, renfo du haut du corps au milieu","x":"Squats sautés, sauts genoux poitrine, flexions des bras, élévations latérales. Prends léger sur les élévations.","u":"https://fitness.apple.com/fr/workout/fractionné-hiit-avec-anja/1704878739","d":21},"c10":{"c":"h20","id":"1683219786","co":"Brian","m":"Hits entraînants","y":2023,"e":8,"h":"2 haltères moyens","t":1,"f":"4 mouvements, 40, 30 puis 20 s, renfo du haut du corps","x":"Squats sautés, sauts latéraux, burpees. Les efforts raccourcissent : accélère au fur et à mesure.","u":"https://fitness.apple.com/fr/workout/fractionné-hiit-avec-brian/1683219786","d":21},"d1":{"c":"h10","id":"1853862792","co":"Bakari","m":"Ambiance de fêtes","y":2025,"e":6,"h":"2 haltères légers","f":"2 blocs de 2 mouvements, 20 ou 40 s","x":"Squats sautés, grandes enjambées sur place, fentes, flexions des bras.","u":"https://fitness.apple.com/fr/workout/fractionné-hiit-avec-bakari/1853862792","d":11},"d2":{"c":"h10","r":1,"id":"1853070503","co":"Jenn","m":"Hip-hop / R&B","y":2026,"e":5,"h":"2 haltères moyens","t":1,"f":"4 exercices, 2 passages","x":"Squats, ponts, développés, flexions des bras. Aucun saut.","u":"https://fitness.apple.com/fr/workout/renforcement-avec-jenn-combiné-3/1853070503","d":11},"d3":{"c":"h10","id":"1633333591","co":"Jamie-Ray","m":"Succès rétro","y":2022,"e":7,"h":"1 haltère léger","f":"Efforts de 40 s","x":"Squats sautés, pas chassés. L'haltère sert sur quelques mouvements.","u":"https://fitness.apple.com/fr/workout/fractionné-hiit-avec-jamie-ray/1633333591","d":10},"d4":{"c":"h10","r":1,"id":"1853057196","co":"Kyle","m":"Hits entraînants","y":2026,"e":6,"h":"2 haltères moyens","f":"2 paires d'exercices, puis enchaînées en combinaison","x":"Squats, développés, fentes arrière, flexions des bras. Aucun saut.","u":"https://fitness.apple.com/fr/workout/renforcement-avec-kyle-combiné-4/1853057196","d":11},"d5":{"c":"h10","r":1,"id":"1849949206","co":"Kyle","m":"Hip-hop / R&B","y":2026,"e":7,"h":"2 haltères moyens","f":"4 exercices, 2 passages","x":"Squats, tirages, fentes, développés. Prends un peu plus lourd qu'en semaine 8.","u":"https://fitness.apple.com/fr/workout/renforcement-avec-kyle-combiné-8/1849949206","d":11},"d6":{"c":"h10","r":1,"id":"1854558131","co":"Jenn","m":"Pure dance","y":2026,"e":6,"h":"2 haltères moyens","f":"2 exercices, 3 passages, puis combinés","x":"Squats et développés au-dessus de la tête. Aucun saut.","u":"https://fitness.apple.com/fr/workout/renforcement-avec-jenn-combiné-9/1854558131","d":10},"d7":{"c":"h10","id":"1849231024","co":"Jamie-Ray","m":"Hip-hop / R&B","y":2026,"e":8,"h":"2 haltères moyens","t":1,"f":"4 mouvements, 2 passages","x":"Montées de genoux, squats sautés, burpees, pas chassés. Chez Apple, elle suit le renfo de Kyle de la semaine 9.","u":"https://fitness.apple.com/fr/workout/fractionné-hiit-avec-jamie-ray-combiné-8/1849231024","d":11},"d8":{"c":"h10","id":"1619017390","co":"Bakari","m":"Succès rétro","y":2022,"e":6,"h":"1 haltère léger","f":"3 mouvements, efforts de 35 s","x":"Tout se fait avec un seul haltère léger. Faisable sans sauts.","u":"https://fitness.apple.com/fr/workout/fractionné-hiit-avec-bakari/1619017390","d":11},"d9":{"c":"h10","id":"1854558073","co":"Anja","m":"Succès rétro","y":2026,"e":8,"h":"2 haltères légers","t":1,"f":"3 mouvements, 3 passages, défi burpees à la fin","x":"Squats, patineurs, fentes sautées.","u":"https://fitness.apple.com/fr/workout/fractionné-hiit-avec-anja-combiné-7/1854558073","d":11},"d10":{"c":"h10","id":"1854557907","co":"Bakari","m":"Pure dance","y":2026,"e":6,"h":"2 haltères légers","t":1,"f":"Un côté à la fois, défi cardio à la fin","x":"Fentes sautées, squats sautés avec développé. Allège le défi final en semaine légère.","u":"https://fitness.apple.com/fr/workout/fractionné-hiit-avec-bakari-combiné-9/1854557907","d":11}},"B":[{"t":"Poser les bases","g":"Des mouvements simples et une bonne marge. Tu apprends les gestes et tu trouves tes charges."},{"t":"Tenir l'effort","g":"Des efforts de 30 à 40 s réguliers. Le dernier passage doit ressembler au premier."},{"t":"Monter en pyramide","g":"La durée des efforts change dans la séance. Tu apprends à doser."},{"t":"Pic d'intensité","g":"Les séances les plus dures du plan. La qualité du geste décide de quand tu ralentis."},{"t":"Vif et frais","g":"Des efforts plus courts et plus rapides. Tu gardes l'intensité en laissant la fatigue descendre."}],"W":[["a1","d1"],["b1","c1"],["a2","c2"],["b2","d2"],["a3","d3"],["b3","c3"],["a4","c4"],["b4","d4"],["a5","d5"],["b5","c5"],["a6","c6"],["b6","d6"],["a7","d7"],["b7","c7"],["a8","c8"],["b8","d8"],["a9","d9"],["b9","c9"],["a10","c10"],["b10","d10"]],"start":"2027-01-11"};
+const app=document.getElementById("app");
+function h(tag,attrs,...kids){ const e=document.createElement(tag);
+  for(const k in (attrs||{})){ const v=attrs[k]; if(v==null||v===false) continue;
+    if(k==="class") e.className=v; else if(k==="text") e.textContent=v;
+    else if(k.slice(0,2)==="on") e.addEventListener(k.slice(2),v);
+    else if(["value","hidden","disabled","href","type","placeholder"].includes(k)) e[k]=v;
+    else e.setAttribute(k,v===true?"":v); }
+  kids.flat(3).forEach(c=>{ if(c!=null&&c!==false) e.append(c); }); return e; }
+const put=(...kids)=>kids.flat(3).forEach(c=>{ if(c!=null&&c!==false) app.append(c); });
+let toastTimer=null;
+function toast(msg){ const t=document.getElementById("toast"); t.textContent=msg; t.hidden=false; clearTimeout(toastTimer); toastTimer=setTimeout(()=>{t.hidden=true;},3500); }
+const ls={ get(k,d){ try{const v=localStorage.getItem(k); return v==null?d:JSON.parse(v);}catch(e){return d;} }, set(k,v){ try{localStorage.setItem(k,JSON.stringify(v)); return true;}catch(e){return false;} } };
+let STATE=ls.get("hiit-state",{}), PREFS=ls.get("hiit-prefs",{});
+const KEYS=DATA.W.flat(), WEEK={}; DATA.W.forEach((w,i)=>w.forEach(k=>{WEEK[k]=i+1;}));
+const st=k=>STATE[k]||{};
+let saveTimer=null;
+function saveState(now){ clearTimeout(saveTimer); const go=()=>{ if(!ls.set("hiit-state",STATE)) toast("Enregistrement impossible : stockage plein."); }; if(now) go(); else saveTimer=setTimeout(go,300); }
+function patch(k,o){ STATE[k]=Object.assign({},STATE[k],o,{t:Date.now()}); saveState(); }
+const savePrefs=()=>ls.set("hiit-prefs",PREFS);
+const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const today=()=>iso(new Date());
+const startDate=()=>PREFS.start||DATA.start;
+const day=(s,n)=>{ const d=new Date(s+"T12:00:00"); d.setDate(d.getDate()+(n||0)); return d; };
+const fr=d=>d.toLocaleDateString("fr-FR",{day:"numeric",month:"short"});
+function rawWeek(){ return Math.floor(Math.round((day(today())-day(startDate()))/864e5)/7)+1; }
+const curWeek=()=>Math.min(DATA.W.length,Math.max(1,rawWeek()));
+const weekDates=n=>fr(day(startDate(),(n-1)*7))+" – "+fr(day(startDate(),(n-1)*7+6));
+const light=n=>n%4===0, block=n=>Math.floor((n-1)/4);
+const CAT={n20:"20 min sans matériel",n10:"10 min sans matériel",h20:"20 min avec haltères",h10:"10 min avec haltères"};
+const EFF=["","","","","","facile à modéré : tu peux parler","modéré : phrases courtes","soutenu : quelques mots","dur : un mot à la fois","très dur : tu ne parles plus"];
+const name=s=>(s.r?"Renfo court":"HIIT")+" avec "+s.co;
+const gear=s=>(s.h||"Sans matériel")+(s.t?" + tapis":"");
+
+let route={view:"home"}, homeScroll=0;
+function go(r){ if(route.view==="home") homeScroll=window.scrollY; history.pushState(r,""); route=r; render(); }
+window.addEventListener("popstate",e=>{ route=e.state||{view:"home"}; render(); });
+function render(){ app.textContent=""; const v=route.view;
+  if(v==="session"&&DATA.S[route.id]) return renderSession(route.id);
+  if(v==="list") return renderList(); if(v==="rules") return renderRules(); if(v==="settings") return renderSettings();
+  renderHome(); }
+const back=()=>h("button",{text:"‹ Retour",onclick:()=>{ if(history.state&&history.state.view&&history.state.view!=="home") history.back(); else go({view:"home"}); }});
+const redraw=()=>{ const y=window.scrollY; render(); requestAnimationFrame(()=>window.scrollTo(0,y)); };
+
+function row(k){ const s=DATA.S[k], x=st(k);
+  return h("div",{class:"ses"+(x.d?" done":""),role:"button",tabindex:"0",onclick:()=>go({view:"session",id:k}),onkeydown:e=>{ if(e.key==="Enter"&&e.target===e.currentTarget) go({view:"session",id:k}); }},
+    h("span",{class:"ic",text:s.d+"'"}),
+    h("div",{class:"mid"},h("b",{text:name(s)}),h("div",{class:"small muted",text:gear(s)+" · effort "+s.e+"/10"}),h("div",{class:"small muted",text:s.m+(x.l?" · téléchargée":"")+(x.r?" · ★ à refaire":"")+(x.d?" · faite le "+fr(day(x.d)):"")+(x.p?" · ressenti "+x.p+"/10":"")})),
+    h("span",{class:x.d?"":"muted",style:"flex:none;font-weight:700",text:x.d?"✓":"›"})); }
+
+/* conseils tirés des notes */
+function advice(){ const done=KEYS.filter(k=>st(k).d).sort((a,b)=>st(a).d<st(b).d?1:st(a).d>st(b).d?-1:KEYS.indexOf(b)-KEYS.indexOf(a)); const out=[]; const last=done.slice(0,2);
+  if(last[0]&&st(last[0]).z) out.push("Tu as signalé une douleur à ta dernière séance. Prends la version sans sauts et des haltères légers la prochaine fois. Si la douleur est encore là au bout d'une semaine, montre-la à un kiné ou à un médecin du sport.");
+  if(last.length===2&&last.every(k=>st(k).p&&st(k).p>=DATA.S[k].e+2)) out.push("Tes deux dernières séances ont été nettement plus dures que prévu. Refais une séance déjà faite au lieu d'avancer, puis reprends le plan.");
+  if(last.length===2&&last.every(k=>st(k).p&&st(k).p<=DATA.S[k].e-2)) out.push("Tes deux dernières séances ont été nettement plus faciles que prévu. Monte d'un cran sur les haltères ou choisis les versions avec sauts.");
+  return out; }
+
+function renderHome(){ const n=PREFS.week||curWeek(), w=DATA.W[n-1], b=DATA.B[block(n)];
+  const done=KEYS.filter(k=>st(k).d).length, dl=KEYS.filter(k=>st(k).l).length, pct=Math.round(100*done/KEYS.length);
+  const nx=KEYS.find(k=>!st(k).d); const wait=rawWeek()<1;
+  put(h("div",{class:"rowflex",style:"justify-content:space-between;align-items:flex-start;flex-wrap:nowrap"},h("h1",{text:"Carnet HIIT"}),h("button",{text:"Réglages",onclick:()=>go({view:"settings"})})),
+    h("div",{class:"prog"},h("div",{class:"lbl"},h("b",{text:pct+" %"}),h("span",{class:"muted small",text:done+(done>1?" séances faites sur ":" séance faite sur ")+KEYS.length})),
+      h("div",{class:"track",role:"progressbar","aria-valuemin":"0","aria-valuemax":"100","aria-valuenow":String(pct),"aria-label":"Progression"},h("i",{style:"width:"+pct+"%"}))),
+    advice().map(t=>h("div",{class:"card warn"},h("span",{class:"eyebrow",style:"color:inherit",text:"À ajuster"}),h("p",{text:t}))),
+    nx?h("div",{class:"card accent rowflex"},h("div",{style:"flex:1 1 220px;min-width:0"},h("span",{class:"eyebrow",text:wait&&!done?"Le plan commence le "+fr(day(startDate())):"Prochaine séance"}),h("b",{text:name(DATA.S[nx])}),h("span",{class:"muted small",style:"display:block",text:"Semaine "+WEEK[nx]+" · "+CAT[DATA.S[nx].c]})),h("button",{class:"primary",text:"Ouvrir",onclick:()=>go({view:"session",id:nx})}))
+      :h("div",{class:"card accent"},h("b",{text:"Les 40 séances sont faites. Bravo !"})),
+    h("div",{class:"card"},h("span",{class:"eyebrow",text:"Semaine "+n+" sur 20 · "+weekDates(n)}),
+      h("h2",{style:"text-transform:none;margin-top:2px",text:"Bloc "+(block(n)+1)+" : "+b.t}),h("p",{class:"small muted",text:b.g}),
+      h("p",{class:"small",text:"Environ "+w.reduce((a,k)=>a+DATA.S[k].d,0)+" min cette semaine, en 2 séances à 48 h d'écart."+(light(n)?" Semaine légère : garde de la marge.":"")}),
+      w.map(row),
+      h("div",{class:"rowflex",style:"margin-top:10px"},
+        h("button",{text:"‹ Semaine",disabled:n<=1,onclick:()=>{PREFS.week=n-1; savePrefs(); redraw();}}),h("button",{text:"Semaine ›",disabled:n>=20,onclick:()=>{PREFS.week=n+1; savePrefs(); redraw();}}),
+        PREFS.week?h("button",{class:"ghost",text:"Semaine en cours",onclick:()=>{delete PREFS.week; savePrefs(); redraw();}}):null)),
+    h("div",{class:"card"},h("span",{class:"eyebrow",text:"Hors ligne"}),h("p",{text:dl+(dl>1?" séances téléchargées sur 40":" séance téléchargée sur 40")}),h("div",{class:"rowflex"},h("button",{text:"Télécharger les séances",onclick:()=>go({view:"list"})}),h("button",{text:"Règles du plan",onclick:()=>go({view:"rules"})}))),
+    h("div",{class:"section-t"},h("h2",{text:"Les 20 semaines"})),
+    DATA.B.map((bl,bi)=>h("section",{class:"mod"},h("header",null,h("h2",{text:"Bloc "+(bi+1)+" · "+bl.t})),h("ul",{class:"les"},[1,2,3,4].map(j=>{ const m=bi*4+j, ws=DATA.W[m-1], d=ws.filter(k=>st(k).d).length;
+      return h("li",{class:"les-row"+(d===2?" seen":"")+(m===n?" flagged":""),role:"button",tabindex:"0",onkeydown:e=>{ if(e.key==="Enter") e.currentTarget.click(); },onclick:()=>{PREFS.week=m; savePrefs(); render(); window.scrollTo(0,0);}},h("span",{class:"num",text:"S"+m}),
+        h("div",{class:"mid"},h("span",{class:"t",text:ws.map(k=>CAT[DATA.S[k].c]).join(" + ")}),h("div",{class:"chips"},h("span",{text:weekDates(m)}),h("span",{text:d+" / 2 faites"}),light(m)?h("span",{text:"légère"}):null))); })))));
+  window.scrollTo(0,homeScroll); }
+
+const openBtn=s=>h("a",{class:"btn primary",href:s.u,target:"_blank",rel:"noopener",text:"Ouvrir dans Fitness+"});
+function renderSession(k){ window.scrollTo(0,0); const s=DATA.S[k], n=WEEK[k];
+  const load=h("input",{type:"text",placeholder:"Par exemple 2 × 4 kg","aria-label":"Haltères utilisés",value:st(k).c||""}); load.addEventListener("input",()=>patch(k,{c:load.value}));
+  const note=h("textarea",{placeholder:"Sensations, mouvements à adapter…","aria-label":"Note",value:st(k).n||""}); note.addEventListener("input",()=>patch(k,{n:note.value}));
+  const ctl=h("div",{class:"rowflex",style:"margin-top:14px"}), rpe=h("div",{class:"pain"}), msg=h("p",{class:"small muted"}), pain=h("div",{style:"margin-top:8px"});
+  const tog=(f,on,off,cls,val)=>h("button",{class:(cls||"")+(st(k)[f]?" on":""),"aria-pressed":String(!!st(k)[f]),text:st(k)[f]?on:off,onclick:()=>{ patch(k,{[f]:st(k)[f]?null:(val?val():true)}); paint(); }});
+  function paint(){ ctl.textContent=""; ctl.append(tog("d","✓ Séance faite","Marquer comme faite","",today),tog("l","✓ Téléchargée","Marquer comme téléchargée"),tog("r","★ À refaire","À refaire","flag"));
+    rpe.textContent=""; const p=st(k).p; for(let i=1;i<=10;i++) rpe.append(h("button",{class:p===i?"on":"","aria-pressed":String(p===i),text:String(i),onclick:()=>{ patch(k,{p:p===i?null:i}); paint(); }}));
+    msg.textContent=!p?"Effort visé : "+s.e+"/10, "+EFF[s.e]+".":p>=s.e+2?"Plus dur que prévu. Prends la version sans sauts la prochaine fois.":p<=s.e-2?"Plus facile que prévu. Tu peux charger un peu plus ou accélérer.":"Dans la cible de "+s.e+"/10.";
+    pain.textContent=""; pain.append(tog("z","Douleur signalée","J'ai eu une douleur","flag")); }
+  const w=DATA.W[n-1], other=w.find(o=>o!==k);
+  put(back(),h("div",{style:"margin-top:12px"},h("span",{class:"eyebrow",text:"Semaine "+n+" · "+CAT[s.c]+(light(n)?" · légère":"")}),h("h1",{style:"font-size:1.5rem;text-transform:none",text:name(s)}),h("p",{class:"muted small",text:s.d+" min · "+gear(s)+" · "+s.m+" · sortie en "+s.y})),
+    h("div",{class:"card accent"},h("p",{},h("b",{text:s.f})),h("p",{text:s.x}),h("p",{class:"small muted",text:"Effort visé : "+s.e+"/10, "+EFF[s.e]+"."}),h("div",{class:"rowflex",style:"margin-top:10px"},openBtn(s)),
+      h("p",{class:"small muted",text:"Pour l'avoir hors ligne : ouvre-la sur iPhone ou iPad, touche « Ajouter à la bibliothèque », puis le bouton de téléchargement."})),
+    ctl,h("div",{class:"section-t"},h("h2",{text:"Ressenti (1 à 10)"})),rpe,msg,pain,
+    s.h?[h("div",{class:"section-t"},h("h2",{text:"Mes haltères"})),h("div",{style:"margin-top:8px"},load)]:null,
+    h("div",{class:"section-t"},h("h2",{text:"Ma note"})),h("div",{style:"margin-top:8px"},note),
+    h("div",{class:"section-t"},h("h2",{text:"L'autre séance de la semaine"})),row(other));
+  paint(); }
+
+let filt="all";
+function renderList(){ window.scrollTo(0,0); const body=h("div"), pills=h("div",{class:"pills"}), cnt=h("p",{class:"small"});
+  function draw(){ const dl=KEYS.filter(k=>st(k).l).length; cnt.textContent=dl+(dl>1?" téléchargées sur 40":" téléchargée sur 40");
+    pills.textContent=""; [["all","Tout"],["todo","À télécharger"],["flag","À refaire"]].forEach(([v,l])=>pills.append(h("button",{class:filt===v?"on":"","aria-pressed":String(filt===v),text:l,onclick:()=>{ filt=v; draw(); }})));
+    body.textContent=""; let tot=0; ["n10","n20","h10","h20"].forEach(c=>{ const ks=KEYS.filter(k=>DATA.S[k].c===c&&(filt==="all"||(filt==="todo"?!st(k).l:st(k).r))); if(!ks.length) return; tot+=ks.length;
+      body.append(h("section",{class:"mod"},h("header",null,h("h2",{text:CAT[c]}),h("span",{class:"n",text:String(ks.length)})),h("ul",{class:"les"},ks.map(k=>{ const s=DATA.S[k], x=st(k);
+        return h("li",{class:"les-row"+(x.l?" seen":""),style:"cursor:default;flex-wrap:wrap"},h("span",{class:"num",text:"S"+WEEK[k]}),h("div",{class:"mid",style:"min-width:150px"},h("span",{class:"t",text:name(s)}),h("div",{class:"chips"},h("span",{text:s.m}),h("span",{text:String(s.y)}))),
+          h("div",{class:"rowflex"},h("a",{class:"btn",href:s.u,target:"_blank",rel:"noopener",text:"Ouvrir","aria-label":"Ouvrir "+name(s)+", semaine "+WEEK[k]}),h("button",{class:x.l?"on":"","aria-pressed":String(!!x.l),"aria-label":"Téléchargée : "+name(s)+", semaine "+WEEK[k],text:x.l?"✓ Téléchargée":"Téléchargée ?",onclick:()=>{ patch(k,{l:!x.l}); const y=window.scrollY; draw(); window.scrollTo(0,y); }}))); })))); });
+    if(!tot) body.append(h("p",{class:"muted",style:"text-align:center;padding:24px 0",text:"Aucune séance ici."})); }
+  put(back(),h("h1",{style:"margin-top:12px",text:"Télécharger les séances"}),
+    h("div",{class:"card"},h("ol",{class:"steps"},["Touche « Ouvrir » : la séance s'affiche dans l'app Forme ou sur le site d'Apple.","Dans l'app, touche « Ajouter à la bibliothèque », puis le bouton de téléchargement.","Reviens ici et coche « Téléchargée »."].map(t=>h("li",{text:t}))),h("p",{class:"small muted",text:"Il faut un abonnement Fitness+. Les vidéos restent dans l'app d'Apple, sur l'iPhone ou l'iPad. Tu peux avancer bloc par bloc, soit 8 séances à la fois."})),
+    cnt,h("div",{class:"bar"},pills),body); draw(); }
+
+function renderRules(){ window.scrollTo(0,0); const li=t=>h("li",{text:t}); put(back(),h("h1",{style:"margin-top:12px",text:"Règles du plan"}),
+  h("div",{class:"card"},h("ul",{class:"plain"},
+    li("Deux séances par semaine, avec 48 h entre les deux. Jamais une troisième pour rattraper : une séance ratée se décale ou se saute."),
+    li("Chaque bloc suit le même rythme : deux semaines à 30 min, une semaine à 40 min, puis une semaine légère à 20 min."),
+    li("Garde la séance sans matériel pour le jour où tu nages. Place celle avec haltères loin de ta grosse séance de renfo."),
+    li("Ton renfo passe avant le HIIT. Si tu manques de temps ou de sommeil, c'est le HIIT qui saute."),
+    li("Haltères : tu dois pouvoir finir chaque série avec 2 répétitions en réserve et un geste propre. Augmente la charge seulement si l'effort noté est sous la cible."),
+    li("Tu peux toujours enlever les sauts : squat simple, fente simple, pas sur le côté. L'intensité vient alors de la vitesse et de l'amplitude."),
+    li("Une douleur vive, dans la poitrine ou une articulation, un vertige ou un essoufflement anormal : arrête la séance."),
+    li("Ne saute pas l'échauffement ni le retour au calme de la vidéo, et ajoute 3 à 5 minutes d'échauffement avant les séances du bloc 4."))),
+  h("div",{class:"card"},h("h2",{text:"Comment les séances ont été choisies"}),h("p",{class:"small",text:"Apple ne publie ni notes ni classement. La sélection s'appuie sur le format, la difficulté, la variété des coachs, la date de sortie et les sélections d'Apple. Durée, matériel et disponibilité en France ont été vérifiés sur le site d'Apple le 24 décembre 2026. Apple peut retirer une séance à tout moment."}),
+    h("p",{class:"small",text:"Le site d'Apple montre peu de HIIT de 10 min avec haltères. Quatre séances de cette catégorie sont donc des renfos courts sans sauts, signalés « Renfo court »."})),
+  h("p",{class:"small muted",text:"Ces règles sont des repères d'entraînement, pas un avis médical. Ce carnet personnel n'est pas lié à Apple."})); }
+
+function renderSettings(){ window.scrollTo(0,0);
+  const date=h("input",{type:"date",value:startDate(),"aria-label":"Début du plan"}); date.addEventListener("change",()=>{ if(!date.value) return; const d=day(date.value); d.setDate(d.getDate()-((d.getDay()+6)%7)); PREFS.start=iso(d); delete PREFS.week; savePrefs(); date.value=PREFS.start; toast("Le plan commence le lundi "+fr(d)+"."); });
+  const file=h("input",{type:"file",accept:"application/json,.json",hidden:true});
+  file.addEventListener("change",async()=>{ const f=file.files[0]; if(!f) return; try{ const o=JSON.parse(await f.text()); if(!o||o.kind!=="hiit-notes"||!o.state) throw 0; let c=0; for(const k of KEYS){ const v=o.state[k]; if(v&&typeof v==="object"&&(!STATE[k]||(v.t||0)>(STATE[k].t||0))){ STATE[k]=v; c++; } } saveState(true); toast(c+" séance(s) mise(s) à jour."); }catch(e){ toast("Ce fichier n'est pas un export du carnet HIIT."); } });
+  const exp=()=>{ const a=h("a",{href:URL.createObjectURL(new Blob([JSON.stringify({v:1,kind:"hiit-notes",state:STATE})],{type:"application/json"})),download:"carnet-hiit-"+today()+".json"}); document.body.append(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),5000); };
+  put(back(),h("h1",{style:"margin-top:12px",text:"Réglages"}),
+    h("div",{class:"card"},h("h2",{text:"Début du plan"}),h("p",{class:"muted small",text:"Choisis une date : le plan démarre le lundi de cette semaine-là."}),date),
+    h("div",{class:"card"},h("h2",{text:"Mes notes"}),h("p",{class:"muted small",text:"Elles restent sur cet appareil. Pour les copier ailleurs, exporte-les ici puis importe le fichier sur l'autre appareil."}),h("div",{class:"rowflex"},h("button",{text:"Exporter",onclick:exp}),h("button",{text:"Importer",onclick:()=>{file.value=""; file.click();}}),file)),
+    h("div",{class:"card"},h("h2",{text:"Installer"}),h("p",{class:"muted small",text:"Sur iPhone, dans Safari : Partager, puis « Sur l'écran d'accueil »."})),
+    h("div",{class:"card"},h("h2",{text:"Effacer mes notes"}),h("p",{class:"muted small",text:"Remet le carnet à zéro sur cet appareil uniquement."}),(()=>{ let armed=false; const b=h("button",{class:"danger",text:"Tout effacer",onclick:()=>{ if(!armed){ armed=true; b.textContent="Toucher encore pour confirmer"; return; } clearTimeout(saveTimer); STATE={}; PREFS={}; try{ localStorage.removeItem("hiit-state"); localStorage.removeItem("hiit-prefs"); }catch(e){} go({view:"home"}); }}); return b; })())); }
+
+history.replaceState({view:"home"},""); render();
+if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});
+window.addEventListener("pagehide",()=>saveState(true));
+</script>
+</body>
+</html>

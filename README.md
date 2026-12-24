@@ -5,3 +5,7 @@ Carnet personnel de notes, signets et progression pour un cours vidéo. La page 
 ## Carnet natation
 
 Le dossier `natation/` contient un second carnet (plan de natation, séances, notes). Comme le premier, la page ne contient aucune donnée : elles arrivent par un code d'activation privé.
+
+## Carnet HIIT
+
+Le dossier `hiit/` contient un plan de 40 séances HIIT sur 20 semaines, avec des liens vers Apple Fitness+. Aucune vidéo n'est hébergée ici, et les notes restent sur l'appareil.

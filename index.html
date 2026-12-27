@@ -452,13 +452,24 @@ function renderSettings(){
 }
 
 /* ---------- boot ---------- */
+// Lien direct vers une leçon : #l=<identifiant>. « Retour » ramène à la liste.
+function openHash(){
+  const m=/^#l=([0-9a-f]+)$/.exec(location.hash||""); if(!m) return false;
+  history.replaceState({view:"list"},"",location.pathname+location.search);
+  if(!BY[m[1]]) return false;
+  route={view:"lesson",lid:m[1]}; history.pushState(route,"");
+  return true;
+}
 (async function boot(){
   history.replaceState({view:"list"},"");
   const hsh=location.hash||"";
   if(hsh.indexOf("#a=")===0){
     try{ await activate(hsh.slice(3)); }catch(e){ index(); if(!DATA){ renderSetup("Le lien d'activation n'a pas pu être lu sur cet appareil. Colle plutôt ton code ci-dessous."); return; } }
   }
-  index(); render();
+  index();
+  openHash();
+  render();
+  window.addEventListener("hashchange",()=>{ if(openHash()) render(); });
   if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});
   window.addEventListener("pagehide",()=>saveState(true));
 })();
